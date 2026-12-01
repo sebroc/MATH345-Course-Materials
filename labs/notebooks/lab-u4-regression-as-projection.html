@@ -7484,7 +7484,7 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_intro" data-mime-type="text/markdown">
 <h1 id="Lab-U4:-Regression-as-projection">Lab U4: Regression as projection<a class="anchor-link" href="#Lab-U4:-Regression-as-projection">¶</a></h1><p><strong>Unit:</strong> Unit 4, Orthogonality and least squares<br/>
 <strong>Role:</strong> Required<br/>
-<strong>Textbook sections:</strong> orthogonal projection; least squares as projection; QR factorization and least squares; applications and computation recap<br/>
+<strong>Textbook sections:</strong> orthogonal projection; least squares as projection, including the optional fixed nonlinear features; QR factorization and least squares; coding recap<br/>
 <strong>Core path:</strong> projection, closest reachable outputs, design matrices, least-squares coefficients, fitted vectors, residual orthogonality, normal equations, reduced QR, and numerical checks<br/>
 <strong>Assessment note:</strong> This notebook supplements the lecture notes. Predict each output, run the cell, and interpret both the mathematics and the NumPy syntax.</p>
 <p>Submission note: No code submission is expected; this lab supports in-class activities and guided review.</p>
@@ -7492,7 +7492,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cfc02c1e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=759398a7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7523,15 +7523,15 @@ understand what each NumPy command returns.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part0-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part0-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
@@ -7547,6 +7547,18 @@ understand what each NumPy command returns.</p>
 
 <span class="n">u</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">x</span> <span class="o">@</span> <span class="n">u</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">b</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>((2,), (2,), (3, 2), (3,), np.float64(26.0), array([5., 6.]))</pre>
 </div>
 </div>
 </div>
@@ -7571,37 +7583,33 @@ understand what each NumPy command returns.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
-<h2 id="Part-1.-Projection-onto-a-line">Part 1. Projection onto a line<a class="anchor-link" href="#Part-1.-Projection-onto-a-line">¶</a></h2><p><strong>Math reminder.</strong> The projection of a vector (\mathbf{x}) onto the line
-spanned by a nonzero vector (\mathbf{u}) is</p>
-<p>[
-\operatorname{proj}_{\operatorname{span}{\mathbf{u}}}(\mathbf{x})
+<h2 id="Part-1.-Projection-onto-a-line">Part 1. Projection onto a line<a class="anchor-link" href="#Part-1.-Projection-onto-a-line">¶</a></h2><p><strong>Math reminder.</strong> The projection of a vector $\mathbf{x}$ onto the line
+spanned by a nonzero vector $\mathbf{u}$ is</p>
+$$
+\operatorname{proj}_{\operatorname{span}\{\mathbf{u}\}}(\mathbf{x})
 =
 \frac{\mathbf{x}\cdot\mathbf{u}}
      {\mathbf{u}\cdot\mathbf{u}}
 \mathbf{u}.
-]</p>
-<p>The residual is</p>
-<p>[
+$$<p>The residual is</p>
+$$
 \mathbf{r}
 =
-\mathbf{x}</p>
-<ul>
-<li></li>
-</ul>
-<p>\operatorname{proj}_{\operatorname{span}{\mathbf{u}}}(\mathbf{x}).
-]</p>
-<p><strong>Predict before running.</strong> Which expression computes the scalar projection
+\mathbf{x}
+-
+\operatorname{proj}_{\operatorname{span}\{\mathbf{u}\}}(\mathbf{x}).
+$$<p><strong>Predict before running.</strong> Which expression computes the scalar projection
 coefficient? What array should <code>xproj</code> store? What should <code>r</code> store? Should
 <code>r @ u</code> be exactly zero in floating-point arithmetic?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part1-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part1-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span>
@@ -7617,6 +7625,21 @@ coefficient? What array should <code>xproj</code> store? What should <code>r</co
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([3.12, 4.16]),
+ array([-1.12,  0.84]),
+ np.float64(-8.881784197001252e-16),
+ True)</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part1-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7625,14 +7648,13 @@ coefficient? What array should <code>xproj</code> store? What should <code>r</co
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <p><strong>Run and compare.</strong> The scalar coefficient is</p>
-<p>[
+$$
 \frac{\mathbf{x}\cdot\mathbf{u}}
      {\mathbf{u}\cdot\mathbf{u}}
 =
 \frac{26}{25}.
-]</p>
-<p>The projection and residual are</p>
-<p>[
+$$<p>The projection and residual are</p>
+$$
 \widehat{\mathbf{x}}
 =
 \begin{bmatrix}
@@ -7646,11 +7668,10 @@ coefficient? What array should <code>xproj</code> store? What should <code>r</co
 -1.12\\
 0.84
 \end{bmatrix}.
-]</p>
-<p><strong>Syntax check.</strong> The expression <code>x @ u</code> is a dot product. Multiplying the
+$$<p><strong>Syntax check.</strong> The expression <code>x @ u</code> is a dot product. Multiplying the
 scalar <code>coefficient</code> by <code>u</code> produces the projected vector.</p>
 <p><strong>Interpretation check.</strong> In exact arithmetic,
-(\mathbf{r}\cdot\mathbf{u}=0). Floating-point arithmetic may return a tiny
+$\mathbf{r}\cdot\mathbf{u}=0$. Floating-point arithmetic may return a tiny
 number such as <code>-8.88e-16</code>, while <code>np.allclose</code> returns <code>True</code>.</p>
 <p><strong>Common mistake.</strong> The residual is <code>x - xproj</code>, not <code>xproj - x</code>.</p>
 </div>
@@ -7664,7 +7685,7 @@ number such as <code>-8.88e-16</code>, while <code>np.allclose</code> returns <c
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-2.-A.T-checks-column-orthogonality">Part 2. <code>A.T</code> checks column orthogonality<a class="anchor-link" href="#Part-2.-A.T-checks-column-orthogonality">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#note-col-null-orthogonal-complement">A^T checks column orthogonality</a>” says that</p>
-<p>[
+$$
 A^T\mathbf{r}
 =
 \begin{bmatrix}
@@ -7672,24 +7693,22 @@ A^T\mathbf{r}
 \vdots\\
 \mathbf{a}_n^T\mathbf{r}
 \end{bmatrix}.
-]</p>
-<p>Thus</p>
-<p>[
+$$<p>Thus</p>
+$$
 A^T\mathbf{r}=\mathbf{0}
-]</p>
-<p>exactly when (\mathbf{r}) is orthogonal to every column of (A).</p>
+$$<p>exactly when $\mathbf{r}$ is orthogonal to every column of $A$.</p>
 <p><strong>Predict before running.</strong> How many columns does <code>A</code> have? What should
 <code>A.shape[1]</code> return? What shape should <code>A.T @ r</code> have? Why does the zero array
 in the numerical check need the same length?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part2-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part2-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
@@ -7711,6 +7730,18 @@ in the numerical check need the same length?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([0., 0.]), True)</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part2-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7725,15 +7756,14 @@ and <code>A.T @ r</code> has two entries.</p>
 </pre></div>
 <p>constructs a zero vector with one entry for each column of <code>A</code>.</p>
 <p><strong>Interpretation check.</strong> The output checks the two dot products between the
-residual and the columns of (A). The Boolean result is <code>True</code>, so</p>
-<p>[
+residual and the columns of $A$. The Boolean result is <code>True</code>, so</p>
+$$
 \mathbf{r}
 \in
 \operatorname{null}(A^T)
 =
 \operatorname{col}(A)^\perp.
-]</p>
-<p><strong>Common mistake.</strong> The transpose matters. <code>A.T @ r</code> collects dot products
+$$<p><strong>Common mistake.</strong> The transpose matters. <code>A.T @ r</code> collects dot products
 with the columns of <code>A</code>; <code>A @ r</code> is not the correct operation.</p>
 </div>
 </div>
@@ -7746,21 +7776,19 @@ with the columns of <code>A</code>; <code>A @ r</code> is not the correct operat
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-3.-Closest-reachable-output">Part 3. Closest reachable output<a class="anchor-link" href="#Part-3.-Closest-reachable-output">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#act-u4-unit2-target-revisited">Unit 2 target revisited</a>” begins with a target
-(\mathbf{b}) that is not in (\operatorname{col}(A)). Least squares finds a
-coefficient vector (\widehat{\mathbf{x}}) whose fitted vector</p>
-<p>[
+$\mathbf{b}$ that is not in $\operatorname{col}(A)$. Least squares finds a
+coefficient vector $\widehat{\mathbf{x}}$ whose fitted vector</p>
+$$
 \widehat{\mathbf{b}}
 =
 A\widehat{\mathbf{x}}
-]</p>
-<p>is the closest reachable output. The residual is</p>
-<p>[
+$$<p>is the closest reachable output. The residual is</p>
+$$
 \mathbf{r}
 =
 \mathbf{b}-\widehat{\mathbf{b}}.
-]</p>
-<p>For this matrix,</p>
-<p>[
+$$<p>For this matrix,</p>
+$$
 A\mathbf{x}
 =
 \begin{bmatrix}
@@ -7768,20 +7796,19 @@ x_1\\
 x_2\\
 x_1+x_2
 \end{bmatrix}.
-]</p>
-<p><strong>Predict before running.</strong> Why is <code>b = [1, 2, 4]</code> not reachable? What does
+$$<p><strong>Predict before running.</strong> Why is <code>b = [1, 2, 4]</code> not reachable? What does
 <code>[0]</code> select from the value returned by <code>np.linalg.lstsq</code>? Which variable
 should store the coefficient vector? Which should store the closest reachable
 output? Should the residual be zero?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part3-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part3-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
@@ -7801,6 +7828,22 @@ output? Should the residual be zero?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([1.333, 2.333]),
+ array([1.333, 2.333, 3.667]),
+ array([-0.333, -0.333,  0.333]),
+ array([0., 0.]),
+ np.float64(0.3333333333333334))</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part3-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7809,19 +7852,18 @@ output? Should the residual be zero?</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <p><strong>Run and compare.</strong> The first two target coordinates would force
-(x_1=1) and (x_2=2), but then the third output coordinate would be (3),
-not (4).</p>
+$x_1=1$ and $x_2=2$, but then the third output coordinate would be $3$,
+not $4$.</p>
 <p>The least-squares coefficient vector is</p>
-<p>[
+$$
 \widehat{\mathbf{x}}
 =
 \begin{bmatrix}
 4/3\\
 7/3
 \end{bmatrix}.
-]</p>
-<p>The fitted vector and residual are</p>
-<p>[
+$$<p>The fitted vector and residual are</p>
+$$
 \widehat{\mathbf{b}}
 =
 \begin{bmatrix}
@@ -7837,18 +7879,16 @@ not (4).</p>
 -1/3\\
 1/3
 \end{bmatrix}.
-]</p>
-<p>Also,</p>
-<p>[
+$$<p>Also,</p>
+$$
 A^T\mathbf{r}=\mathbf{0},
 \qquad
-|\mathbf{r}|^2=\frac13.
-]</p>
-<p><strong>Syntax check.</strong> The function <code>np.linalg.lstsq</code> returns several objects. The
+\|\mathbf{r}\|^2=\frac13.
+$$<p><strong>Syntax check.</strong> The function <code>np.linalg.lstsq</code> returns several objects. The
 index <code>[0]</code> selects the least-squares coefficient vector.</p>
 <p><strong>Interpretation check.</strong> <code>xhat</code> is a coefficient vector in
-(\mathbb{R}^2). <code>bhat</code> is the closest reachable output in
-(\mathbb{R}^3). The residual is nonzero because the original target is not
+$\mathbb{R}^2$. <code>bhat</code> is the closest reachable output in
+$\mathbb{R}^3$. The residual is nonzero because the original target is not
 reachable.</p>
 </div>
 </div>
@@ -7861,13 +7901,12 @@ reachable.</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-4.-A-line-model-as-a-design-matrix">Part 4. A line model as a design matrix<a class="anchor-link" href="#Part-4.-A-line-model-as-a-design-matrix">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#act-u4-line-model-as-matrix">A line model as a matrix product</a>” writes the predictions</p>
-<p>[
+$$
 \widehat y=c_0+c_1t
-]</p>
-<p>as a matrix-vector product. The design matrix contains one column for the
-constant feature and one column for the (t)-feature.</p>
+$$<p>as a matrix-vector product. The design matrix contains one column for the
+constant feature and one column for the $t$-feature.</p>
 <p>The figure “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#fig-u4-regression-two-views">Two views of the same line fit</a>” distinguishes vertical residuals
-in the (t)-(y) data plot from orthogonal projection in output space.</p>
+in the $t$-$y$ data plot from orthogonal projection in output space.</p>
 <p>The activity “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#act-u4-fit-line-three-points">Fit a line to three data points</a>” carries out this line fit by hand.</p>
 <p><strong>Predict before running.</strong> What array should <code>np.ones_like(t)</code> produce? What
 does <code>np.column_stack</code> do? What should the shape of <code>X</code> be? Why should <code>c</code>
@@ -7875,12 +7914,12 @@ have two entries? Which variables should store the fitted vector and residual?</
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part4-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part4-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
@@ -7898,6 +7937,25 @@ have two entries? Which variables should store the fitted vector and residual?</
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([[1., 0.],
+        [1., 1.],
+        [1., 2.]]),
+ array([1.167, 0.5  ]),
+ array([1.167, 1.667, 2.167]),
+ array([-0.167,  0.333, -0.167]),
+ array([0., 0.]),
+ np.float64(0.16666666666666657))</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part4-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7906,7 +7964,7 @@ have two entries? Which variables should store the fitted vector and residual?</
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <p><strong>Run and compare.</strong> The design matrix is</p>
-<p>[
+$$
 X
 =
 \begin{bmatrix}
@@ -7914,24 +7972,21 @@ X
 1&amp;1\\
 1&amp;2
 \end{bmatrix}.
-]</p>
-<p>The coefficient vector is</p>
-<p>[
+$$<p>The coefficient vector is</p>
+$$
 \widehat{\mathbf{c}}
 =
 \begin{bmatrix}
 7/6\\
 1/2
 \end{bmatrix},
-]</p>
-<p>so the fitted line is</p>
-<p>[
+$$<p>so the fitted line is</p>
+$$
 \widehat y
 =
 \frac76+\frac12t.
-]</p>
-<p>The fitted vector and residual are</p>
-<p>[
+$$<p>The fitted vector and residual are</p>
+$$
 \widehat{\mathbf{y}}
 =
 \begin{bmatrix}
@@ -7947,18 +8002,16 @@ X
 1/3\\
 -1/6
 \end{bmatrix}.
-]</p>
-<p>Also,</p>
-<p>[
+$$<p>Also,</p>
+$$
 X^T\mathbf{r}=\mathbf{0},
 \qquad
-|\mathbf{r}|^2=\frac16.
-]</p>
-<p><strong>Syntax check.</strong> <code>np.ones_like(t)</code> produces a length-three array of ones.
+\|\mathbf{r}\|^2=\frac16.
+$$<p><strong>Syntax check.</strong> <code>np.ones_like(t)</code> produces a length-three array of ones.
 <code>np.column_stack</code> uses that array and <code>t</code> as the two columns of <code>X</code>.</p>
 <p><strong>Interpretation check.</strong> <code>c</code> stores the intercept and slope. <code>yhat</code> stores
 one fitted output for each input value. In the data plot, the residuals are
-vertical differences (y_i-\widehat y_i).</p>
+vertical differences $y_i-\widehat y_i$.</p>
 </div>
 </div>
 </div>
@@ -7971,12 +8024,11 @@ vertical differences (y_i-\widehat y_i).</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-5.-Normal-equations-and-lstsq">Part 5. Normal equations and <code>lstsq</code><a class="anchor-link" href="#Part-5.-Normal-equations-and-lstsq">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#thm-normal-equations-residual-orthogonality">Least squares and the normal equations</a>” says that the
 least-squares coefficients satisfy</p>
-<p>[
+$$
 X^TX\widehat{\mathbf{c}}
 =
 X^T\mathbf{y}.
-]</p>
-<p>When the columns of (X) are linearly independent, (X^TX) is invertible and
+$$<p>When the columns of $X$ are linearly independent, $X^TX$ is invertible and
 this square system has a unique solution.</p>
 <p><strong>Predict before running.</strong> Why is <code>X.T @ X</code> square? What mathematical objects
 are stored in <code>normal_matrix</code> and <code>normal_rhs</code>? Why is <code>np.linalg.solve</code>
@@ -7984,12 +8036,12 @@ appropriate here? Why should <code>c_normal</code> and <code>c_lstsq</code> agre
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part5-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part5-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">normal_matrix</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X</span>
@@ -8010,6 +8062,23 @@ appropriate here? Why should <code>c_normal</code> and <code>c_lstsq</code> agre
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([[3., 3.],
+        [3., 5.]]),
+ array([5., 6.]),
+ array([1.167, 0.5  ]),
+ array([1.167, 0.5  ]),
+ True)</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part5-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8018,7 +8087,7 @@ appropriate here? Why should <code>c_normal</code> and <code>c_lstsq</code> agre
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <p><strong>Run and compare.</strong></p>
-<p>[
+$$
 X^TX
 =
 \begin{bmatrix}
@@ -8032,24 +8101,22 @@ X^T\mathbf{y}
 5\\
 6
 \end{bmatrix}.
-]</p>
-<p>Both methods return</p>
-<p>[
+$$<p>Both methods return</p>
+$$
 \widehat{\mathbf{c}}
 =
 \begin{bmatrix}
 7/6\\
 1/2
 \end{bmatrix},
-]</p>
-<p>and the final Boolean comparison is <code>True</code>.</p>
+$$<p>and the final Boolean comparison is <code>True</code>.</p>
 <p><strong>Syntax check.</strong> <code>np.linalg.solve(normal_matrix, normal_rhs)</code> solves a square
 linear system. It is preferable to explicitly constructing an inverse matrix.</p>
 <p><strong>Interpretation check.</strong> The normal equations and <code>np.linalg.lstsq</code> describe
 the same least-squares problem. The square solve is valid here because the two
-columns of (X) are linearly independent.</p>
+columns of $X$ are linearly independent.</p>
 <p><strong>Common mistake.</strong> A general design matrix need not have independent columns.
-In that case, (X^TX) is not invertible even though least-squares fitted
+In that case, $X^TX$ is not invertible even though least-squares fitted
 vectors still exist.</p>
 </div>
 </div>
@@ -8062,22 +8129,21 @@ vectors still exist.</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-6.-Residual-orthogonality-and-roundoff">Part 6. Residual orthogonality and roundoff<a class="anchor-link" href="#Part-6.-Residual-orthogonality-and-roundoff">¶</a></h2><p><strong>Math reminder.</strong> In exact arithmetic, the least-squares residual satisfies</p>
-<p>[
+$$
 X^T\mathbf{r}=\mathbf{0}.
-]</p>
-<p>In floating-point arithmetic, the entries may be tiny rather than exactly zero.</p>
+$$<p>In floating-point arithmetic, the entries may be tiny rather than exactly zero.</p>
 <p><strong>Predict before running.</strong> What does <code>X.shape[1]</code> return? What array does
 <code>np.zeros(X.shape[1])</code> construct? What does <code>np.allclose</code> check? Does a
 nonzero residual norm mean that least squares failed?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part6-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part6-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">X</span> <span class="o">@</span> <span class="n">c_lstsq</span>
@@ -8097,6 +8163,21 @@ nonzero residual norm mean that least squares failed?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([0., 0.]),
+ True,
+ np.float64(0.4082482904638629),
+ np.float64(0.16666666666666657))</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part6-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8109,27 +8190,26 @@ nonzero residual norm mean that least squares failed?</p>
 </pre></div>
 <p>and the Boolean check is <code>True</code>.</p>
 <p>The residual norm and squared residual norm are</p>
-<p>[
-|\mathbf{r}|
+$$
+\|\mathbf{r}\|
 =
 \frac{1}{\sqrt6}
 \approx
 0.408248,
 \qquad
-|\mathbf{r}|^2
+\|\mathbf{r}\|^2
 =
 \frac16.
-]</p>
-<p><strong>Syntax check.</strong> <code>X.shape[1]</code> is the number of columns of (X), so</p>
+$$<p><strong>Syntax check.</strong> <code>X.shape[1]</code> is the number of columns of $X$, so</p>
 <div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 </pre></div>
 <p>constructs a zero vector with one entry for each residual-orthogonality
 condition.</p>
 <p><strong>Interpretation check.</strong> <code>np.allclose</code> checks whether
-(X^T\mathbf{r}) is numerically close to zero. It does not check whether
-(\mathbf{r}) itself is zero.</p>
+$X^T\mathbf{r}$ is numerically close to zero. It does not check whether
+$\mathbf{r}$ itself is zero.</p>
 <p><strong>Debug.</strong> <code>X @ r</code> is not the residual-orthogonality check. It has incompatible
-shapes here, and it does not compute dot products with the columns of (X).</p>
+shapes here, and it does not compute dot products with the columns of $X$.</p>
 </div>
 </div>
 </div>
@@ -8142,16 +8222,14 @@ shapes here, and it does not compute dot products with the columns of (X).</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-7.-Least-squares-with-reduced-QR">Part 7. Least squares with reduced QR<a class="anchor-link" href="#Part-7.-Least-squares-with-reduced-QR">¶</a></h2><p><strong>Math reminder.</strong> QR reuses the orthonormal directions constructed by the
 “<a href="https://math345-textbook.github.io/sec-orthogonal-complements-and-projections.html#alg-u4-gram-schmidt">Gram–Schmidt algorithm</a>.” The algorithm “<a href="https://math345-textbook.github.io/sec-QR-factorization.html#alg-u4-qr-least-squares">Least squares with QR</a>” solves</p>
-<p>[
+$$
 R\widehat{\mathbf{c}}
 =
 Q^T\mathbf{y}
-]</p>
-<p>after computing a reduced factorization</p>
-<p>[
+$$<p>after computing a reduced factorization</p>
+$$
 X=QR.
-]</p>
-<p>Practice the projection, subtraction, measurement, and normalization sequence
+$$<p>Practice the projection, subtraction, measurement, and normalization sequence
 in “<a href="https://math345-games.github.io/PerfectlyNormal/">Perfectly Normal</a>.”</p>
 <p><strong>Predict before running.</strong> Why does the code request <code>mode="reduced"</code>? What
 should the shapes of <code>Q</code> and <code>R</code> be? What do the two structural Boolean checks
@@ -8160,12 +8238,12 @@ agree?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part7-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part7-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"reduced"</span><span class="p">)</span>
@@ -8187,6 +8265,24 @@ agree?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>((3, 2),
+ (2, 2),
+ True,
+ True,
+ array([1.167, 0.5  ]),
+ array([1.167, 0.5  ]),
+ True)</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part7-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8194,19 +8290,17 @@ agree?</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
-<p><strong>Run and compare.</strong> Since (X) has shape (3\times2), reduced QR gives</p>
+<p><strong>Run and compare.</strong> Since $X$ has shape $3\times2$, reduced QR gives</p>
 <div class="highlight"><pre><span></span><span class="n">Q</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">R</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 </pre></div>
 <p>The first structural check verifies</p>
-<p>[
+$$
 Q^TQ=I_2,
-]</p>
-<p>and the second verifies</p>
-<p>[
+$$<p>and the second verifies</p>
+$$
 QR=X.
-]</p>
-<p>Both coefficient computations return values close to</p>
+$$<p>Both coefficient computations return values close to</p>
 <div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([</span><span class="mf">1.16666667</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
 </pre></div>
 <p>and the final comparison is <code>True</code>.</p>
@@ -8216,24 +8310,22 @@ QR=X.
 <p>stores the two arrays returned by the QR routine. The expression</p>
 <div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 </pre></div>
-<p>constructs the (2\times2) identity matrix.</p>
+<p>constructs the $2\times2$ identity matrix.</p>
 <p><strong>Interpretation check.</strong> QR replaces the rectangular least-squares problem by
 the square upper-triangular system</p>
-<p>[
+$$
 R\widehat{\mathbf{c}}
 =
 Q^T\mathbf{y}.
-]</p>
-<p>Agreement with <code>np.linalg.lstsq</code> does not mean that
-(X\mathbf{c}=\mathbf{y}) has an exact solution.</p>
-<p><strong>Common mistake.</strong> Numerical software may return signs in (Q) and (R)
+$$<p>Agreement with <code>np.linalg.lstsq</code> does not mean that
+$X\mathbf{c}=\mathbf{y}$ has an exact solution.</p>
+<p><strong>Common mistake.</strong> Numerical software may return signs in $Q$ and $R$
 that differ from a hand Gram–Schmidt calculation. The checks</p>
-<p>[
+$$
 Q^TQ=I
 \qquad\text{and}\qquad
 QR=X
-]</p>
-<p>are the relevant tests.</p>
+$$<p>are the relevant tests.</p>
 </div>
 </div>
 </div>
@@ -8245,15 +8337,13 @@ QR=X
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-8.-Adding-a-feature-enlarges-the-fitted-space">Part 8. Adding a feature enlarges the fitted space<a class="anchor-link" href="#Part-8.-Adding-a-feature-enlarges-the-fitted-space">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#act-u4-line-model-as-matrix">A line model as a matrix product</a>” uses the two feature
-columns (1) and (t). Adding the column (t^2) changes the model from</p>
-<p>[
+columns $1$ and $t$. Adding the column $t^2$ changes the model from</p>
+$$
 \widehat y=c_0+c_1t
-]</p>
-<p>to</p>
-<p>[
+$$<p>to</p>
+$$
 \widehat y=c_0+c_1t+c_2t^2.
-]</p>
-<p>The original line fits are still available by choosing (c_2=0). Adding a
+$$<p>The original line fits are still available by choosing $c_2=0$. Adding a
 feature therefore cannot increase the smallest possible squared residual.</p>
 <p><strong>Predict before running.</strong></p>
 <ol>
@@ -8282,12 +8372,12 @@ will predict new outputs better?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part8-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part8-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">X_line</span> <span class="o">=</span> <span class="n">X</span>
@@ -8325,6 +8415,26 @@ will predict new outputs better?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>((3, 2),
+ (3, 3),
+ np.int64(2),
+ np.int64(3),
+ array([ 1. ,  1.5, -0.5]),
+ array([1., 2., 2.]),
+ np.float64(0.16666666666666657),
+ np.float64(6.717643646022679e-30),
+ True)</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part8-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8341,7 +8451,7 @@ will predict new outputs better?</p>
 <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">X_quad</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
 </pre></div>
 <p>The quadratic design matrix is</p>
-<p>[
+$$
 X_{\mathrm{quad}}
 =
 \begin{bmatrix}
@@ -8349,9 +8459,8 @@ X_{\mathrm{quad}}
 1&amp;1&amp;1\\
 1&amp;2&amp;4
 \end{bmatrix}.
-]</p>
-<p>The fitted coefficient vector is</p>
-<p>[
+$$<p>The fitted coefficient vector is</p>
+$$
 \widehat{\mathbf{c}}_{\mathrm{quad}}
 =
 \begin{bmatrix}
@@ -8359,15 +8468,13 @@ X_{\mathrm{quad}}
 3/2\\
 -1/2
 \end{bmatrix},
-]</p>
-<p>so the fitted quadratic is</p>
-<p>[
+$$<p>so the fitted quadratic is</p>
+$$
 \widehat y
 =
 1+\frac32t-\frac12t^2.
-]</p>
-<p>At the three observed inputs,</p>
-<p>[
+$$<p>At the three observed inputs,</p>
+$$
 \widehat{\mathbf{y}}_{\mathrm{quad}}
 =
 \begin{bmatrix}
@@ -8375,22 +8482,20 @@ X_{\mathrm{quad}}
 2\\
 2
 \end{bmatrix}.
-]</p>
-<p>Thus the quadratic residual is numerically close to the zero vector. The squared
+$$<p>Thus the quadratic residual is numerically close to the zero vector. The squared
 residual decreases from</p>
-<p>[
-|\mathbf{r}_{\mathrm{line}}|^2
+$$
+\|\mathbf{r}_{\mathrm{line}}\|^2
 =
 \frac16
-]</p>
-<p>to a value close to (0).</p>
+$$<p>to a value close to $0$.</p>
 <p><strong>Syntax check.</strong> The expression <code>t**2</code> squares each entry of <code>t</code>.
 <code>np.column_stack</code> places the three feature arrays into the columns of one
 matrix. <code>np.linalg.matrix_rank</code> reports the number of independent columns.</p>
 <p><strong>Interpretation check.</strong> Adding a feature cannot increase the smallest squared
 residual because every old line fit remains available by choosing the new
-quadratic coefficient to be (0). In this example, three independent columns
-span all of (\mathbb{R}^3), so the three observed outputs can be fit exactly.</p>
+quadratic coefficient to be $0$. In this example, three independent columns
+span all of $\mathbb{R}^3$, so the three observed outputs can be fit exactly.</p>
 <p>The check</p>
 <div class="highlight"><pre><span></span><span class="n">X_quad</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">r_quad</span>
 </pre></div>
@@ -8410,25 +8515,22 @@ compares only the residuals at the displayed data points.</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <h2 id="Part-9.-Redundant-features-and-nonunique-coefficients">Part 9. Redundant features and nonunique coefficients<a class="anchor-link" href="#Part-9.-Redundant-features-and-nonunique-coefficients">¶</a></h2><p><strong>Math reminder.</strong> A design matrix can contain different columns that repeat the
 same information. If</p>
-<p>[
+$$
 X\mathbf{z}=\mathbf{0},
-]</p>
-<p>then</p>
-<p>[
+$$<p>then</p>
+$$
 X(\widehat{\mathbf{c}}+\mathbf{z})
 =
 X\widehat{\mathbf{c}}.
-]</p>
-<p>The coefficient vector changes, but the fitted vector does not.</p>
+$$<p>The coefficient vector changes, but the fitted vector does not.</p>
 <p>The matrix below uses three feature columns:</p>
-<p>[
+$$
 1,
 \qquad
 t,
 \qquad
 1+t.
-]</p>
-<p>The third feature is the sum of the first two.</p>
+$$<p>The third feature is the sum of the first two.</p>
 <p><strong>Predict before running.</strong></p>
 <ol>
 <li><p>What matrix is constructed as <code>X_red</code>?</p>
@@ -8455,12 +8557,12 @@ dependent?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_core" id="cell-id=u4-part9-code">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part9-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">X_red</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span>
@@ -8495,6 +8597,29 @@ dependent?</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>(array([[1., 0., 1.],
+        [1., 1., 2.],
+        [1., 2., 3.]]),
+ array([0., 0., 0.]),
+ np.int64(2),
+ array([ 0.611, -0.056,  0.556]),
+ array([ 5.611,  4.944, -4.444]),
+ array([1.167, 1.667, 2.167]),
+ array([1.167, 1.667, 2.167]),
+ True,
+ array([0., 0., 0.]),
+ np.float64(0.16666666666666666))</pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part9-answer">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8503,7 +8628,7 @@ dependent?</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
 <p><strong>Run and compare.</strong> The redundant design matrix is</p>
-<p>[
+$$
 X_{\mathrm{red}}
 =
 \begin{bmatrix}
@@ -8511,9 +8636,8 @@ X_{\mathrm{red}}
 1&amp;1&amp;2\\
 1&amp;2&amp;3
 \end{bmatrix}.
-]</p>
-<p>Its third column is the sum of its first two columns. Therefore</p>
-<p>[
+$$<p>Its third column is the sum of its first two columns. Therefore</p>
+$$
 X_{\mathrm{red}}
 \begin{bmatrix}
 1\\
@@ -8522,8 +8646,7 @@ X_{\mathrm{red}}
 \end{bmatrix}
 =
 \mathbf{0},
-]</p>
-<p>and</p>
+$$<p>and</p>
 <div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">X_red</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
 </pre></div>
 <p>even though <code>X_red</code> has three columns.</p>
@@ -8531,7 +8654,7 @@ X_{\mathrm{red}}
 <div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">yhat_red</span><span class="p">,</span> <span class="n">yhat_changed</span><span class="p">)</span>
 </pre></div>
 <p>returns <code>True</code>. Both produce the fitted vector</p>
-<p>[
+$$
 \widehat{\mathbf{y}}
 =
 \begin{bmatrix}
@@ -8539,45 +8662,171 @@ X_{\mathrm{red}}
 5/3\\
 13/6
 \end{bmatrix}.
-]</p>
-<p>Their residual is the same line-fitting residual, with</p>
-<p>[
-|\mathbf{r}_{\mathrm{red}}|^2
+$$<p>Their residual is the same line-fitting residual, with</p>
+$$
+\|\mathbf{r}_{\mathrm{red}}\|^2
 =
 \frac16.
-]</p>
-<p><strong>Syntax check.</strong> The expression</p>
+$$<p><strong>Syntax check.</strong> The expression</p>
 <div class="highlight"><pre><span></span><span class="n">c_changed</span> <span class="o">=</span> <span class="n">c_red</span> <span class="o">+</span> <span class="mi">5</span><span class="o">*</span><span class="n">z</span>
 </pre></div>
 <p>moves the coefficient vector in a null-space direction. Matrix multiplication
 then checks whether that coefficient change affects the fitted output.</p>
 <p><strong>Interpretation check.</strong> The fitted vector is unique, but the coefficient
 description is not. Any coefficient vector of the form</p>
-<p>[
+$$
 \widehat{\mathbf{c}}+s\mathbf{z}
-]</p>
-<p>produces the same fitted vector because
-(X_{\mathrm{red}}\mathbf{z}=\mathbf{0}).</p>
+$$<p>produces the same fitted vector because
+$X_{\mathrm{red}}\mathbf{z}=\mathbf{0}$.</p>
 <p>The residual still satisfies</p>
-<p>[
+$$
 X_{\mathrm{red}}^T\mathbf{r}_{\mathrm{red}}
 =
 \mathbf{0}.
-]</p>
-<p><strong>Common mistake.</strong> More columns do not necessarily mean more independent
+$$<p><strong>Common mistake.</strong> More columns do not necessarily mean more independent
 features. A column that is a linear combination of earlier columns does not
 enlarge the column space.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part10-review">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part10-features-prompt">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
+<h2 id="Part-10.-Optional:-fixed-nonlinear-features">Part 10. Optional: fixed nonlinear features<a class="anchor-link" href="#Part-10.-Optional:-fixed-nonlinear-features">¶</a></h2><p><strong>Math reminder.</strong> “<a href="https://math345-textbook.github.io/sec-u4-least-squares-as-projection.html#sec-tiny-nn-training">Optional: Least squares with fixed nonlinear features</a>” builds a design matrix whose columns are fixed nonlinear functions of the input.</p>
+<p>Let</p>
+$$
+\boldsymbol{\phi}(t)
+=
+\begin{bmatrix}
+1\\
+\tanh(t)\\
+\tanh(t-1)\\
+\tanh(t+1)
+\end{bmatrix},
+\qquad
+N_{\mathbf c}(t)
+=
+\boldsymbol{\phi}(t)^T\mathbf c.
+$$<p>After evaluating these fixed features at data inputs $t_1,\ldots,t_m$, their values form a design matrix $A$. The prediction vector is</p>
+$$
+A\mathbf c,
+$$<p>and the squared-error loss is</p>
+$$
+L(\mathbf c)=\|A\mathbf c-\mathbf y\|^2.
+$$<p>The model is nonlinear in $t$, but it is linear in the trained coefficient vector $\mathbf c$.</p>
+<p><strong>Predict before running.</strong></p>
+<ol>
+<li>Which objects are fixed?</li>
+<li>Which vector is fitted?</li>
+<li>Should <code>A.T @ residual</code> be close to zero?</li>
+</ol>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_core" id="cell-id=u4-part10-features-code">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span>
+
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span>
+<span class="p">])</span>
+
+<span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">yhat</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">c</span>
+<span class="n">residual</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">yhat</span>
+
+<span class="n">loss</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">normal_check</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">residual</span>
+
+<span class="n">fit_table</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span>
+    <span class="n">t</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">,</span>
+    <span class="n">yhat</span><span class="p">,</span>
+    <span class="n">residual</span><span class="p">,</span>
+<span class="p">])</span>
+
+<span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">fit_table</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">normal_check</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>((5, 4),
+ array([ 4.601, -0.   ,  3.319, -3.319]),
+ array([[-2.   ,  4.   ,  3.826,  0.174],
+        [-1.   ,  1.   ,  1.401, -0.401],
+        [ 0.   ,  0.   , -0.455,  0.455],
+        [ 1.   ,  1.   ,  1.401, -0.401],
+        [ 2.   ,  4.   ,  3.826,  0.174]]),
+ 0.5892190830371896,
+ array([ 0., -0., -0., -0.]))</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part10-features-answer">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check" data-mime-type="text/markdown">
+<p><strong>Run and compare.</strong></p>
+<ul>
+<li><p>The four columns of <code>A</code> are the fixed feature vectors.</p>
+</li>
+<li><p>The vector <code>c</code> is fitted by least squares.</p>
+</li>
+<li><p>The vector <code>yhat</code> contains the fitted values.</p>
+</li>
+<li><p>The variable <code>loss</code> stores</p>
+$$
+\|A\mathbf c-\mathbf y\|^2.
+$$</li>
+<li><p>The vector <code>normal_check</code> is numerically zero.</p>
+</li>
+</ul>
+<p>The columns of <code>fit_table</code> are:</p>
+<ol>
+<li>input $t_i$;</li>
+<li>target $y_i$;</li>
+<li>fitted value $N_{\mathbf c}(t_i)$;</li>
+<li>residual $y_i-N_{\mathbf c}(t_i)$.</li>
+</ol>
+<p><strong>Interpretation check.</strong> The model is nonlinear in the input $t$, but linear in $\mathbf c$. That is why fitting $\mathbf c$ with squared error is an ordinary least-squares problem.</p>
+<p><strong>Warning.</strong> If shifts or other parameters inside the feature functions are also trained, then the entries of $A$ depend on trainable parameters. One fixed least-squares solve no longer trains the whole model.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=u4-part11-review">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_core celltag_interpretation-check celltag_review" data-mime-type="text/markdown">
-<h2 id="Part-10.-Review-activities">Part 10. Review activities<a class="anchor-link" href="#Part-10.-Review-activities">¶</a></h2><h3 id="Activity-A.-Read-a-least-squares-pipeline">Activity A. Read a least-squares pipeline<a class="anchor-link" href="#Activity-A.-Read-a-least-squares-pipeline">¶</a></h3><p>Consider the code pattern</p>
+<h2 id="Part-11.-Review-activities">Part 11. Review activities<a class="anchor-link" href="#Part-11.-Review-activities">¶</a></h2><h3 id="Activity-A.-Read-a-least-squares-pipeline">Activity A. Read a least-squares pipeline<a class="anchor-link" href="#Activity-A.-Read-a-least-squares-pipeline">¶</a></h3><p>Consider the code pattern</p>
 <div class="highlight"><pre><span></span><span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">yhat</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">c</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">yhat</span>
@@ -8591,7 +8840,7 @@ enlarge the column space.</p>
 </li>
 <li><p>Which variable stores the residual?</p>
 </li>
-<li><p>If (X) is (m\times n), what are the shapes of <code>c</code>, <code>yhat</code>, <code>r</code>, and
+<li><p>If $X$ is $m\times n$, what are the shapes of <code>c</code>, <code>yhat</code>, <code>r</code>, and
 <code>orthogonality</code>?</p>
 </li>
 <li><p>What does <code>[0]</code> select from the value returned by
@@ -8624,13 +8873,22 @@ Gram–Schmidt calculation.</p>
 <div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">y</span><span class="p">)</span>
 </pre></div>
 <p>solves the reduced system</p>
-<p>[
+$$
 R\widehat{\mathbf{c}}
 =
 Q^T\mathbf{y}.
-]</p>
-</li>
+$$</li>
 <li><p>In one sentence, connect regression, projection, and QR.</p>
+</li>
+</ol>
+<h3 id="Activity-C.-Fixed-features">Activity C. Fixed features<a class="anchor-link" href="#Activity-C.-Fixed-features">¶</a></h3><ol>
+<li><p><strong>Fixed features.</strong> What is stored in the columns of the fixed-feature design matrix?</p>
+</li>
+<li><p><strong>Trained vector.</strong> Which vector is fitted in <code>yhat = A @ c</code>?</p>
+</li>
+<li><p><strong>Squared-error loss.</strong> What loss is minimized in the fixed-feature problem, and is the model linear in $t$ or in $\mathbf c$?</p>
+</li>
+<li><p><strong>Trainable features.</strong> Why does one fixed least-squares solve no longer suffice when parameters inside the feature functions are trained?</p>
 </li>
 </ol>
 <h3 id="Answer-sketches">Answer sketches<a class="anchor-link" href="#Answer-sketches">¶</a></h3><p><strong>Activity A.</strong></p>
@@ -8641,16 +8899,16 @@ Q^T\mathbf{y}.
 </li>
 <li><p><code>r</code> stores the residual.</p>
 </li>
-<li><p>If (X) is (m\times n), then <code>c</code> has shape <code>(n,)</code>, while <code>yhat</code> and
+<li><p>If $X$ is $m\times n$, then <code>c</code> has shape <code>(n,)</code>, while <code>yhat</code> and
 <code>r</code> have shape <code>(m,)</code>. The vector <code>orthogonality</code> has shape <code>(n,)</code>.</p>
 </li>
 <li><p>The index <code>[0]</code> selects the least-squares coefficient vector.</p>
 </li>
 <li><p><code>X.T @ r</code> checks whether the residual is orthogonal to every column of
-(X).</p>
+$X$.</p>
 </li>
 <li><p>A nonzero residual is expected when the target vector is not in
-(\operatorname{col}(X)). Least squares requires the residual to be
+$\operatorname{col}(X)$. Least squares requires the residual to be
 orthogonal to the column space, not equal to zero.</p>
 </li>
 <li><p><code>np.linalg.norm(r)**2</code> computes the sum of squared residuals.</p>
@@ -8667,22 +8925,31 @@ change the fitted vector.</p>
 </li>
 <li><p>The claim is not correct. A rectangular matrix with orthonormal columns
 satisfies</p>
-<p>[
+$$
 Q^TQ=I,
-]</p>
-<p>but generally</p>
-<p>[
+$$<p>but generally</p>
+$$
 QQ^T\neq I.
-]</p>
-</li>
-<li><p>The claim is not correct. Simultaneous sign changes in one column of (Q)
-and the corresponding row of (R) leave (QR) unchanged.</p>
+$$</li>
+<li><p>The claim is not correct. Simultaneous sign changes in one column of $Q$
+and the corresponding row of $R$ leave $QR$ unchanged.</p>
 </li>
 <li><p>The claim is correct.</p>
 </li>
 <li><p>Linear regression projects the data vector onto the column space of a design
 matrix, and QR supplies orthonormal coordinates that reduce the
 least-squares computation to an upper-triangular solve.</p>
+</li>
+</ol>
+<p><strong>Activity C.</strong></p>
+<ol>
+<li><p>Values of the fixed feature functions at the data inputs.</p>
+</li>
+<li><p>The coefficient vector $\mathbf c$.</p>
+</li>
+<li><p>The loss is $\|A\mathbf c-\mathbf y\|^2$. The model may be nonlinear in $t$, but it is linear in $\mathbf c$.</p>
+</li>
+<li><p>The design matrix then depends on trainable parameters, so the loss is not one fixed quadratic function of all trained parameters.</p>
 </li>
 </ol>
 </div>
